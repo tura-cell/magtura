@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aevum - Магазин одежды</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* =============== ВСЕ СТИЛИ БЕЗ ИЗМЕНЕНИЙ + ДОБАВЛЕНЫ СТИЛИ ДЛЯ МОДАЛКИ ТОВАРА =============== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        :root {
+            --primary-dark: #0a192f;
+            --primary-blue: #1e3a5f;
+            --secondary-blue: #2d4a7c;
+            --accent-gold: #d4af37;
+            --accent-light: #64b5f6;
+            --light-bg: #f8f9fa;
+            --text-light: #ffffff;
+            --text-gray: #cccccc;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            --transition: all 0.3s ease;
+        }
+        body {
+            background-color: var(--primary-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            transition: background-color 0.4s, color 0.4s;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        /* Header */
+        header {
+            background-color: var(--primary-blue);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background-color 0.4s;
+        }
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo i {
+            font-size: 28px;
+            color: var(--accent-gold);
+        }
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--accent-light), var(--accent-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            opacity: 0;
+            animation: fadeInRight 1s forwards 0.3s;
+        }
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+        nav a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        nav a:hover, nav a.active {
+            color: var(--accent-gold);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .header-icons {
+            display: flex;
+            gap: 20px;
+        }
+        .header-icons i {
+            font-size: 20px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .header-icons i:hover {
+            color: var(--accent-gold);
+        }
+        .profile-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.1);
+            cursor: pointer;
+        }
+        .profile-icon:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .theme-toggle {
+            background: transparent;
+            border: none;
+            color: var(--text-light);
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 5px;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--accent-gold);
+        }
+        /* Modal Auth */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s, visibility 0.4s;
+        }
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: var(--primary-blue);
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            position: relative;
+            transform: translateY(20px);
+            transition: transform 0.4s;
+        }
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.3);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-close:hover {
+            background: var(--accent-gold);
+            color: var(--primary-dark);
+        }
+        .modal h2 {
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 28px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(0,0,0,0.2);
+            color: var(--text-light);
+            font-size: 16px;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+        .modal-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(to right, var(--accent-gold), #b8860b);
+            color: var(--primary-dark);
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.4);
+        }
+        .switch-form {
+            text-align: center;
+            margin-top: 15px;
+            color: var(--text-gray);
+        }
+        .switch-form a {
+            color: var(--accent-light);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .profile-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: var(--primary-blue);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            width: 200px;
+            z-index: 101;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+        .profile-dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .profile-dropdown-item {
+            padding: 12px 20px;
+            color: var(--text-light);
+            text-decoration: none;
+            display: block;
+            transition: var(--transition);
+        }
+        .profile-dropdown-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--accent-gold);
+        }
+
+        /* === НОВЫЙ СТИЛЬ: МОДАЛЬНОЕ ОКНО ТОВАРА === */
+        #productModal {
+            z-index: 1001;
+        }
+        .product-modal-content {
+            max-width: 800px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .product-modal-img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+        .product-modal-info h3 {
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+        .product-modal-info p {
+            margin-bottom: 15px;
+            color: var(--text-gray);
+            line-height: 1.7;
+        }
+
+        /* === НОВЫЙ СТИЛЬ: ПОИСК === */
+        .search-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 80px;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+        }
+        .search-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .search-input-container {
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 18px;
+            border: none;
+            border-radius: 30px;
+            background: var(--primary-blue);
+            color: white;
+            outline: none;
+        }
+        .search-input::placeholder {
+            color: var(--text-gray);
+        }
+        .search-close {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-gray);
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .search-results {
+            width: 90%;
+            max-width: 600px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .search-result-item {
+            background: var(--secondary-blue);
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .search-result-item:hover {
+            background: var(--primary-blue);
+            transform: translateY(-3px);
+        }
+        .search-result-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .search-result-item h4 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        .search-result-item .price {
+            color: var(--accent-gold);
+            font-weight: bold;
+        }
+
+        /* Остальной CSS (hero, products, footer и т.д.) — без изменений */
+        .hero {
+            background: linear-gradient(rgba(10, 25, 47, 0.9), rgba(10, 25, 47, 0.8)), url('https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80');
+            background-size: cover;
+            background-position: center;
+            padding: 100px 0;
+            text-align: center;
+        }
+        .hero h2 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, var(--accent-light), var(--accent-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .hero p {
+            font-size: 20px;
+            max-width: 700px;
+            margin: 0 auto 30px;
+            color: var(--text-gray);
+        }
+        .btn {
+            display: inline-block;
+            background: linear-gradient(to right, var(--secondary-blue), var(--accent-light));
+            color: white;
+            padding: 12px 30px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(100, 181, 246, 0.3);
+        }
+        .section-title {
+            text-align: center;
+            margin: 60px 0 40px;
+            font-size: 32px;
+            position: relative;
+            color: var(--text-light);
+        }
+        .section-title:after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(to right, var(--accent-light), var(--accent-gold));
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 60px;
+        }
+        .category-card {
+            background-color: var(--primary-blue);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+        }
+        .category-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+        .category-img {
+            height: 200px;
+            width: 100%;
+            object-fit: cover;
+        }
+        .category-info {
+            padding: 20px;
+            text-align: center;
+        }
+        .category-info h3 {
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+            position: relative;
+        }
+        .product-card {
+            background-color: var(--primary-blue);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            box-shadow: var(--shadow);
+            position: relative;
+            cursor: pointer;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        .product-img {
+            height: 250px;
+            width: 100%;
+            object-fit: cover;
+        }
+        .product-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--accent-gold);
+            color: var(--primary-dark);
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .product-info {
+            padding: 20px;
+        }
+        .product-info h3 {
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+        .product-price {
+            color: var(--accent-gold);
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        .product-rating {
+            color: var(--accent-gold);
+            margin-bottom: 15px;
+        }
+        .product-rating i {
+            margin-right: 3px;
+        }
+        .reviews {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+        .review-card {
+            background-color: var(--primary-blue);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+        .review-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .review-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent-gold);
+        }
+        .review-header h4 {
+            font-size: 18px;
+            margin: 0;
+            color: var(--text-light);
+        }
+        .review-text {
+            color: var(--text-gray);
+            font-style: italic;
+            line-height: 1.7;
+        }
+        .featured {
+            background-color: var(--secondary-blue);
+            padding: 60px 0;
+            margin-bottom: 60px;
+            transition: background-color 0.4s;
+        }
+        .featured-content {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+        .featured-img {
+            flex: 1;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .featured-img img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .featured-text {
+            flex: 1;
+        }
+        .featured-text h3 {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+        .featured-text p {
+            margin-bottom: 25px;
+            color: var(--text-gray);
+        }
+        .newsletter {
+            background-color: var(--primary-blue);
+            padding: 60px 0;
+            text-align: center;
+            margin-bottom: 60px;
+            border-radius: 10px;
+            transition: background-color 0.4s;
+        }
+        .newsletter h3 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        .newsletter p {
+            color: var(--text-gray);
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .newsletter-form {
+            display: flex;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .newsletter-form input {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 30px 0 0 30px;
+            background-color: var(--light-bg);
+            font-size: 16px;
+        }
+        .newsletter-form button {
+            border-radius: 0 30px 30px 0;
+            padding: 0 25px;
+        }
+        footer {
+            background-color: var(--primary-blue);
+            padding: 60px 0 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            transition: background-color 0.4s;
+        }
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-column h4 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: var(--accent-light);
+        }
+        .footer-column ul {
+            list-style: none;
+        }
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+        .footer-column ul li a {
+            color: var(--text-gray);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        .footer-column ul li a:hover {
+            color: var(--accent-gold);
+            padding-left: 5px;
+        }
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .social-icons i {
+            font-size: 20px;
+            color: var(--text-light);
+            background-color: var(--secondary-blue);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .social-icons i:hover {
+            background-color: var(--accent-gold);
+            transform: translateY(-5px);
+        }
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-gray);
+        }
+        .cart-indicator {
+            position: relative;
+        }
+        .cart-indicator::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 10px;
+            height: 10px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            border: 2px solid var(--primary-dark);
+            animation: blink 1.5s infinite;
+            opacity: 0;
+        }
+        .cart-indicator.has-items::after {
+            opacity: 1;
+        }
+        @keyframes blink {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.7; }
+        }
+        .back-to-top {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(to bottom, var(--accent-gold), #b8860b);
+            color: var(--primary-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            z-index: 90;
+        }
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        body.light-theme {
+            background-color: #f5f7fa;
+            color: var(--primary-dark);
+        }
+        body.light-theme .container,
+        body.light-theme header,
+        body.light-theme .category-card,
+        body.light-theme .product-card,
+        body.light-theme .review-card,
+        body.light-theme .newsletter,
+        body.light-theme footer,
+        body.light-theme .featured {
+            background-color: white;
+            color: var(--primary-dark);
+        }
+        body.light-theme .category-info h3,
+        body.light-theme .product-info h3,
+        body.light-theme .review-header h4,
+        body.light-theme .section-title,
+        body.light-theme nav a,
+        body.light-theme .featured-text h3 {
+            color: var(--primary-dark);
+        }
+        body.light-theme .product-price,
+        body.light-theme .product-rating i,
+        body.light-theme .review-header .product-rating i {
+            color: var(--accent-gold);
+        }
+        body.light-theme .header-icons i,
+        body.light-theme .theme-toggle,
+        body.light-theme nav a {
+            color: var(--primary-dark);
+        }
+        body.light-theme .newsletter p,
+        body.light-theme .review-text,
+        body.light-theme .featured-text p {
+            color: #555;
+        }
+        body.light-theme footer {
+            background-color: #f0f2f5;
+            border-top: 1px solid #ddd;
+        }
+        body.light-theme .footer-column ul li a {
+            color: #555;
+        }
+        body.light-theme .copyright {
+            color: #777;
+            border-top: 1px solid #ddd;
+        }
+        body.light-theme .logo h1 {
+            background: linear-gradient(to right, #1e3a5f, #d4af37);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        @media (max-width: 992px) {
+            .featured-content {
+                flex-direction: column;
+            }
+            .header-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .product-modal-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 768px) {
+            .hero h2 {
+                font-size: 36px;
+            }
+            .section-title {
+                font-size: 28px;
+            }
+            .newsletter-form {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .newsletter-form input,
+            .newsletter-form button {
+                border-radius: 30px;
+                width: 100%;
+            }
+            .review-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <i class="fas fa-crown"></i>
+                <h1>Aevum</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#home" class="nav-link active"><i class="fas fa-home"></i> Главная</a></li>
+                    <li><a href="#products" class="nav-link"><i class="fas fa-tshirt"></i> Одежда</a></li>
+                    <li><a href="#shoes" class="nav-link"><i class="fas fa-shoe-prints"></i> Обувь</a></li>
+                    <li><a href="#accessories" class="nav-link"><i class="fas fa-shopping-bag"></i> Аксессуары</a></li>
+                    <li><a href="#sale" class="nav-link"><i class="fas fa-percent"></i> Распродажа</a></li>
+                    <li><a href="#contacts" class="nav-link"><i class="fas fa-phone-alt"></i> Контакты</a></li>
+                </ul>
+            </nav>
+            <div class="header-icons">
+                <i class="fas fa-search" id="openSearch"></i>
+                <div class="profile-icon" id="profileIcon">
+                    <i class="fas fa-user"></i>
+                    <span id="profileName">Войти</span>
+                </div>
+                <i class="fas fa-shopping-cart cart-indicator" id="cartIcon"></i>
+            </div>
+            <button class="theme-toggle" id="themeToggle" aria-label="Сменить тему">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <h2>Aevum</h2>
+            <p>Откройте для себя коллекцию премиальной одежды, сочетающей стиль и комфорт. Наши дизайнеры создали уникальные модели для современного человека.</p>
+            <a href="#products" class="btn nav-link">Смотреть коллекцию</a>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <div class="container">
+        <h2 class="section-title">Категории товаров</h2>
+        <div class="categories">
+            <div class="category-card" data-target="#products">
+                <img src="c:\Users\Stu\Downloads\images.png" alt="Мужская одежда" class="category-img">
+                <div class="category-info">
+                    <h3>Мужская одежда</h3>
+                </div>
+            </div>
+            <div class="category-card" data-target="#products">
+                <img src="c:\Users\Stu\Downloads\images (1).png" alt="Женская одежда" class="category-img">
+                <div class="category-info">
+                    <h3>Женская одежда</h3>
+                </div>
+            </div>
+            <div class="category-card" data-target="#shoes">
+                <img src="c:\Users\Stu\Downloads\images (4).png" alt="Обувь" class="category-img">
+                <div class="category-info">
+                    <h3>Обувь</h3>
+                </div>
+            </div>
+            <div class="category-card" data-target="#accessories">
+                <img src="c:\Users\Stu\Downloads\images (3).png" alt="Аксессуары" class="category-img">
+                <div class="category-info">
+                    <h3>Аксессуары</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clothing Products -->
+    <div class="container" id="products">
+        <h2 class="section-title">Популярные товары (одежда)</h2>
+        <div class="products">
+            <div class="product-card" data-product='{"name":"Polo Ralph Lauren","price":"3 999 ₽","rating":4.5,"desc":"Классическая футболка Polo Ralph Lauren из 100% хлопка. Идеально подходит для повседневной носки.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\ac676ca8da02af72297855baac5fe63f.jpg"}'>
+                <img src="c:\Users\Stu\Downloads\ac676ca8da02af72297855baac5fe63f.jpg" alt="Polo Ralph Lauren" class="product-img">
+                <div class="product-badge">Новинка!</div>
+                <div class="product-info">
+                    <h3>Polo Ralph Lauren</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p class="product-price">3 999 ₽</p>
+                </div>
+            </div>
+            <div class="product-card" data-product='{"name":"Куртка Темно-синяя","price":"6 999 ₽","rating":4.5,"desc":"Темно-синяя куртка из плотного хлопка с водоотталкивающей пропиткой. Идеальна для прохладной погоды.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\156eb49d7143307bc62d7270c740590b.jpg"}'>
+                <img src="c:\Users\Stu\Downloads\156eb49d7143307bc62d7270c740590b.jpg" alt="Куртка Темно синяя" class="product-img">
+                <div class="product-info">
+                    <h3>Куртка Темно-синяя</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p class="product-price">6 999 ₽</p>
+                </div>
+            </div>
+            <div class="product-card" data-product='{"name":"Куртка Burberry","price":"5 299 ₽","rating":4.7,"desc":"Пуховик Burberry. Идеальная посадка.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\f04c98e676b9a38927105923cd9c4c60.jpg"}'>
+                <img src="c:\Users\Stu\Downloads\f04c98e676b9a38927105923cd9c4c60.jpg" alt="Куртка Burberry" class="product-img">
+                <div class="product-info">
+                    <h3>Куртка Burberry</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p class="product-price">5 299 ₽</p>
+                </div>
+            </div>
+            <div class="product-card" data-product='{"name":"Платье женское","price":"4 999 ₽","rating":4.9,"desc":"Элегантное платье из коллекции 2025. Летний хлопок.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\images (6).png"}'>
+                <img src="c:\Users\Stu\Downloads\images (6).png" alt="Платье женское" class="product-img">
+                <div class="product-badge">Хит!</div>
+                <div class="product-info">
+                    <h3>Платье женское</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="product-price">4 999 ₽</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shoes Section -->
+    <div class="container" id="shoes">
+        <h2 class="section-title">Обувь</h2>
+        <div class="products">
+            <div class="product-card" data-product='{"name":"Кеды Valentino Garavani","price":"5 499 ₽","rating":4,"desc":"Элегантные кеды от Valentino Garavani. Комфорт и стиль в каждой детали.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\240c626554a2c1a8783c5981006cd6e8.jpg"}'>
+                <img src="c:\Users\Stu\Downloads\240c626554a2c1a8783c5981006cd6e8.jpg" alt="Кеды Valentino Garavani" class="product-img">
+                <div class="product-info">
+                    <h3>Кеды Valentino</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="far fa-star"></i>
+                    </div>
+                    <p class="product-price">5 499 ₽</p>
+                </div>
+            </div>
+            <div class="product-card" data-product='{"name":"Кеды Givenchy","price":"6 499 ₽","rating":5,"desc":"Премиальные кеды Givenchy с фирменным принтом. Уникальный стиль и безупречное качество.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\34e3ee7c1e7df392f0acfa8e222d22b5.jpg"}'>
+                <img src="c:\Users\Stu\Downloads\34e3ee7c1e7df392f0acfa8e222d22b5.jpg" alt="Кеды Givenchy" class="product-img">
+                <div class="product-info">
+                    <h3>Кеды Givenchy</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="product-price">6 499 ₽</p>
+                </div>
+            </div>
+            <div class="product-card" data-product='{"name":"Лоферы Loro Piano","price":"12 500 ₽","rating":4.6,"desc":"Классические лоферы Loro Piano из мягкой кожи.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\d57e64a597c267b9358df742550609e1.jpg"}'>
+                <img src="c:\Users\Stu\Downloads\d57e64a597c267b9358df742550609e1.jpg" alt="Лоферы Loro Piano" class="product-img">
+                <div class="product-badge">Премиум</div>
+                <div class="product-info">
+                    <h3>Лоферы Loro Piano</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p class="product-price">12 500 ₽</p>
+                </div>
+            </div>
+            <div class="product-card" data-product='{"name":"Ботинки Timberland","price":"8 999 ₽","rating":4.8,"desc":"Классические ботинки Timberland из нубука.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\images (7).png"}'>
+                <img src="c:\Users\Stu\Downloads\images (7).png" alt="Ботинки Timberland" class="product-img">
+                <div class="product-badge">Лучший выбор</div>
+                <div class="product-info">
+                    <h3>Ботинки Timberland</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p class="product-price">8 999 ₽</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accessories Section -->
+    <div class="container" id="accessories">
+        <h2 class="section-title">Аксессуары</h2>
+        <div class="products">
+            <div class="product-card" data-product='{"name":"Солнцезащитные очки Ray-Ban","price":"7 990 ₽","rating":5,"desc":"Иконические очки Ray-Ban Wayfarer.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\c74ce1c5b7ef61b66aecec87717886f4.jpg"}'>
+                <img src="c:\Users\Stu\Downloads\c74ce1c5b7ef61b66aecec87717886f4.jpg" alt="Очки Ray-Ban" class="product-img">
+                <div class="product-info">
+                    <h3>Очки Ray-Ban</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="product-price">7 990 ₽</p>
+                </div>
+            </div>
+            <div class="product-card" data-product='{"name":"Рюкзак Herschel","price":"4 299 ₽","rating":4.7,"desc":"Стильный рюкзак Herschel из прочного нейлона.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\e6bef46a99aa4719872f446dc02da2ee.jpg"}'>
+                <img src="c:\Users\Stu\Downloads\e6bef46a99aa4719872f446dc02da2ee.jpg" alt="Рюкзак Herschel" class="product-img">
+                <div class="product-info">
+                    <h3>Рюкзак Herschel</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p class="product-price">4 299 ₽</p>
+                </div>
+            </div>
+            <div class="product-card" data-product='{"name":"Шарф Burberry","price":"9 800 ₽","rating":4.9,"desc":"Классический шарф с клетчатым узором.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\b83e11ca5257c8f3c839dc06ed99932c.jpg"}'>
+                <img src="c:\Users\Stu\Downloads\b83e11ca5257c8f3c839dc06ed99932c.jpg" alt="Шарф Burberry" class="product-img">
+                <div class="product-badge">Премиум</div>
+                <div class="product-info">
+                    <h3>Шарф Burberry</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="product-price">9 800 ₽</p>
+                </div>
+            </div>
+            <div class="product-card" data-product='{"name":"Часы Rolex","price":"450 000 ₽","rating":5,"desc":"Легендарные часы Rolex Oyster Perpetual.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\images (12).png"}'>
+                <img src="c:\Users\Stu\Downloads\images (12).png" alt="Часы Rolex" class="product-img">
+                <div class="product-info">
+                    <h3>Часы Rolex</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="product-price">450 000 ₽</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sale Section -->
+    <div class="container" id="sale">
+        <h2 class="section-title">Распродажа</h2>
+        <div class="products">
+            <div class="product-card" data-product='{"name":"Футболка Nike","price":"1 499 ₽","oldPrice":"2 599 ₽","rating":4.3,"desc":"Спортивная футболка Nike со скидкой 40%.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\2c6fd8dcb020afa93620b5af25a13f48.jpg"}'>
+                <img src="c:\Users\Stu\Downloads\2c6fd8dcb020afa93620b5af25a13f48.jpg" alt="Футболка Nike" class="product-img">
+                <div class="product-badge">-40%</div>
+                <div class="product-info">
+                    <h3>Футболка Nike</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="far fa-star"></i>
+                    </div>
+                    <p class="product-price">1 499 ₽ <del style="color: #aaa; font-size: 16px;">2 599 ₽</del></p>
+                </div>
+            </div>
+            <div class="product-card" data-product='{"name":"Кепка Adidas","price":"999 ₽","oldPrice":"1 799 ₽","rating":4,"desc":"Кепка Adidas с логотипом, хлопок.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\f6ce69e3d1ed84f461810dffa8d7ff44.jpg"}'>
+                <img src="c:\Users\Stu\Downloads\f6ce69e3d1ed84f461810dffa8d7ff44.jpg" alt="Кепка Adidas" class="product-img">
+                <div class="product-badge">-45%</div>
+                <div class="product-info">
+                    <h3>Кепка Adidas</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="far fa-star"></i>
+                    </div>
+                    <p class="product-price">999 ₽ <del style="color: #aaa; font-size: 16px;">1 799 ₽</del></p>
+                </div>
+            </div>
+            <div class="product-card" data-product='{"name":"Свитшот Puma","price":"2 199 ₽","oldPrice":"3 499 ₽","rating":4.2,"desc":"Уютный свитшот Puma из флиса.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\e6aa2c4a8ab7368d38952df2b2c98b28.jpg"}'>
+                <img src="c:\Users\Stu\Downloads\e6aa2c4a8ab7368d38952df2b2c98b28.jpg" alt="Свитшот Puma" class="product-img">
+                <div class="product-badge">-37%</div>
+                <div class="product-info">
+                    <h3>Свитшот Puma</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="far fa-star"></i>
+                    </div>
+                    <p class="product-price">2 199 ₽ <del style="color: #aaa; font-size: 16px;">3 499 ₽</del></p>
+                </div>
+            </div>
+            <div class="product-card" data-product='{"name":"Сумка Fendi","price":"15 999 ₽","oldPrice":"29 999 ₽","rating":4.5,"desc":"Стильная сумка Fendi из искусственной кожи.","img":"c:\\\\Users\\\\Stu\\\\Downloads\\\\images (14).png"}'>
+                <img src="c:\Users\Stu\Downloads\images (14).png" alt="Сумка Fendi" class="product-img">
+                <div class="product-badge">-47%</div>
+                <div class="product-info">
+                    <h3>Сумка Fendi</h3>
+                    <div class="product-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p class="product-price">15 999 ₽ <del style="color: #aaa; font-size: 16px;">29 999 ₽</del></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="container">
+        <h2 class="section-title">Отзывы клиентов</h2>
+        <div class="reviews">
+            <div class="review-card">
+                <div class="review-header">
+                    <img src="https://i.pravatar.cc/100?img=1" alt="Анна К." class="review-avatar">
+                    <div>
+                        <h4>Анна К.</h4>
+                        <div class="product-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                </div>
+                <p class="review-text">Заказывала кеды Givenchy — пришли вовремя, упаковка идеальная, обувь сидит как влитая. Цвет даже лучше, чем на фото! Спасибо Aevum за качество и сервис.</p>
+            </div>
+            <div class="review-card">
+                <div class="review-header">
+                    <img src="https://i.pravatar.cc/100?img=5" alt="Дмитрий Л." class="review-avatar">
+                    <div>
+                        <h4>Дмитрий Л.</h4>
+                        <div class="product-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                    </div>
+                </div>
+                <p class="review-text">Купил темно-синюю куртку — отличное качество пошива, материал плотный, но не жаркий. Доставка за 2 дня! Уже рекомендую магазин друзьям.</p>
+            </div>
+            <div class="review-card">
+                <div class="review-header">
+                    <img src="https://i.pravatar.cc/100?img=9" alt="Елена М." class="review-avatar">
+                    <div>
+                        <h4>Елена М.</h4>
+                        <div class="product-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                </div>
+                <p class="review-text">Платье из женской коллекции — просто восторг! Сидит идеально, ткань не мнётся. Подписалась на рассылку — не пожалела ни разу. Спасибо!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Section -->
+    <section class="featured">
+        <div class="container featured-content">
+            <div class="featured-img">
+                <img src="https://images.unsplash.com/photo-1558769132-cb1c458e4222?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1169&q=80" alt="Осенняя коллекция">
+            </div>
+            <div class="featured-text">
+                <h3>Осенняя коллекция 2025</h3>
+                <p>Новая коллекция создана для тех, кто ценит комфорт и стиль. Теплые, уютные материалы в сочетании с элегантными темно-синими оттенками создают неповторимый образ.</p>
+                <p>В коллекции представлены пальто, свитеры, кардиганы и аксессуары, которые подчеркнут вашу индивидуальность.</p>
+                <a href="#products" class="btn nav-link">Смотреть коллекцию</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <div class="container">
+        <div class="newsletter">
+            <h3>Подпишитесь на рассылку</h3>
+            <p>Получайте первыми информацию о новых коллекциях, эксклюзивных предложениях и скидках до 50%.</p>
+            <form class="newsletter-form">
+                <input type="email" placeholder="Ваш email адрес" required>
+                <button type="submit" class="btn">Подписаться</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="contacts">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h4>Aevum</h4>
+                    <p>Интернет-магазин стильной одежды. Качество, стиль и комфорт в каждой детали.</p>
+                    <div class="social-icons">
+                        <i class="fab fa-vk"></i>
+                        <i class="fab fa-telegram"></i>
+                        <i class="fab fa-instagram"></i>
+                        <i class="fab fa-youtube"></i>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h4>Категории</h4>
+                    <ul>
+                        <li><a href="#products" class="nav-link">Мужская одежда</a></li>
+                        <li><a href="#products" class="nav-link">Женская одежда</a></li>
+                        <li><a href="#shoes" class="nav-link">Обувь</a></li>
+                        <li><a href="#accessories" class="nav-link">Аксессуары</a></li>
+                        <li><a href="#sale" class="nav-link">Распродажа</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Помощь</h4>
+                    <ul>
+                        <li><a href="#" class="nav-link">Доставка и оплата</a></li>
+                        <li><a href="#" class="nav-link">Возврат и обмен</a></li>
+                        <li><a href="#" class="nav-link">Размеры</a></li>
+                        <li><a href="#" class="nav-link">Частые вопросы</a></li>
+                        <li><a href="#contacts" class="nav-link">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Контакты</h4>
+                    <ul>
+                        <li><i class="fas fa-phone"></i> +7 (999) 123-45-67</li>
+                        <li><i class="fas fa-envelope"></i> Aevum@gmail.com</li>
+                        <li><i class="fas fa-map-marker-alt"></i> Нальчик ул.Ленина 73</li>
+                        <li><i class="fas fa-clock"></i> Пн-Вс: 10:00 - 22:00</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2026 Aevum. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Auth Modal -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <button class="modal-close" id="authClose">&times;</button>
+            <h2 id="authTitle">Регистрация</h2>
+            <form id="authForm">
+                <div class="form-group">
+                    <label for="authName">Имя</label>
+                    <input type="text" id="authName" placeholder="Ваше имя" required>
+                </div>
+                <div class="form-group">
+                    <label for="authEmail">Email</label>
+                    <input type="email" id="authEmail" placeholder="Ваш email" required>
+                </div>
+                <div class="form-group">
+                    <label for="authPassword">Пароль</label>
+                    <input type="password" id="authPassword" placeholder="Пароль" required minlength="6">
+                </div>
+                <button type="submit" class="modal-btn">Зарегистрироваться</button>
+            </form>
+            <div class="switch-form">
+                Уже есть аккаунт? <a id="switchToLogin">Войти</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content product-modal-content">
+            <img id="modalProductImg" src="" alt="Товар" class="product-modal-img">
+            <div class="product-modal-info">
+                <h3 id="modalProductName"></h3>
+                <p id="modalProductDesc"></p>
+                <p><strong id="modalProductPrice"></strong></p>
+                <div id="modalProductRating"></div>
+                <button class="btn" style="margin-top: 15px;">Добавить в корзину</button>
+            </div>
+            <button class="modal-close" id="productModalClose">&times;</button>
+        </div>
+    </div>
+
+    <!-- Search Modal -->
+    <div class="search-modal" id="searchModal">
+        <div class="search-input-container">
+            <input type="text" class="search-input" id="searchInput" placeholder="Поиск по товарам...">
+            <button class="search-close" id="searchClose">&times;</button>
+        </div>
+        <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <!-- Profile Dropdown -->
+    <div class="profile-dropdown" id="profileDropdown">
+        <a href="#" class="profile-dropdown-item" id="profileLink">Мой профиль</a>
+        <a href="#" class="profile-dropdown-item" id="logoutLink">Выйти</a>
+    </div>
+
+    <!-- Back to Top -->
+    <div class="back-to-top" id="backToTop">
+        <i class="fas fa-arrow-up"></i>
+    </div>
+
+    <script>
+        // === AUTH SYSTEM (без изменений) ===
+        const authModal = document.getElementById('authModal');
+        const authClose = document.getElementById('authClose');
+        const authForm = document.getElementById('authForm');
+        const authTitle = document.getElementById('authTitle');
+        const switchToLogin = document.getElementById('switchToLogin');
+        const profileIcon = document.getElementById('profileIcon');
+        const profileName = document.getElementById('profileName');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const logoutLink = document.getElementById('logoutLink');
+
+        function checkAuth() {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user) {
+                profileName.textContent = user.name;
+                profileIcon.innerHTML = `<i class="fas fa-user"></i> <span>${user.name}</span>`;
+            } else {
+                profileName.textContent = 'Войти';
+                profileIcon.innerHTML = '<i class="fas fa-user"></i> <span>Войти</span>';
+            }
+        }
+
+        function showAuthModal(isLogin = false) {
+            authTitle.textContent = isLogin ? 'Вход' : 'Регистрация';
+            const nameField = authForm.querySelector('#authName');
+            const nameLabel = authForm.querySelector('label[for="authName"]');
+            if (isLogin) {
+                nameField.style.display = 'none';
+                nameLabel.style.display = 'none';
+            } else {
+                nameField.style.display = 'block';
+                nameLabel.style.display = 'block';
+            }
+            authModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideAuthModal() {
+            authModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        profileIcon.addEventListener('click', () => {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user) {
+                profileDropdown.classList.toggle('show');
+            } else {
+                showAuthModal(false);
+            }
+        });
+
+        authClose.addEventListener('click', hideAuthModal);
+        authModal.addEventListener('click', (e) => {
+            if (e.target === authModal) hideAuthModal();
+        });
+
+        switchToLogin.addEventListener('click', () => {
+            showAuthModal(true);
+        });
+
+        authForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const isLogin = authTitle.textContent === 'Вход';
+            const email = authForm.querySelector('#authEmail').value;
+            const password = authForm.querySelector('#authPassword').value;
+            if (isLogin) {
+                const user = JSON.parse(localStorage.getItem('user'));
+                if (user && user.email === email) {
+                    alert('Добро пожаловать, ' + user.name + '!');
+                    hideAuthModal();
+                    checkAuth();
+                } else {
+                    alert('Неверный email или пароль.');
+                }
+            } else {
+                const name = authForm.querySelector('#authName').value;
+                localStorage.setItem('user', JSON.stringify({ name, email }));
+                alert('Регистрация успешна! Добро пожаловать, ' + name + '!');
+                hideAuthModal();
+                checkAuth();
+            }
+        });
+
+        logoutLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('user');
+            profileDropdown.classList.remove('show');
+            checkAuth();
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!profileIcon.contains(e.target) && !profileDropdown.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+            }
+        });
+
+        // === NAVIGATION ===
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const target = document.querySelector(targetId);
+                if (target) {
+                    window.scrollTo({
+                        top: target.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                }
+            });
+        });
+
+        document.querySelectorAll('.category-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const targetId = card.getAttribute('data-target');
+                const target = document.querySelector(targetId);
+                if (target) {
+                    window.scrollTo({
+                        top: target.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // === PRODUCT MODAL ===
+        const productModal = document.getElementById('productModal');
+        const productModalClose = document.getElementById('productModalClose');
+        const modalProductName = document.getElementById('modalProductName');
+        const modalProductImg = document.getElementById('modalProductImg');
+        const modalProductDesc = document.getElementById('modalProductDesc');
+        const modalProductPrice = document.getElementById('modalProductPrice');
+        const modalProductRating = document.getElementById('modalProductRating');
+
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const data = JSON.parse(card.getAttribute('data-product'));
+                modalProductName.textContent = data.name;
+                modalProductImg.src = data.img;
+                modalProductDesc.textContent = data.desc || 'Описание отсутствует.';
+                modalProductPrice.textContent = data.oldPrice ? `${data.price} (было ${data.oldPrice})` : data.price;
+                // Rating
+                let stars = '';
+                const fullStars = Math.floor(data.rating);
+                const hasHalf = data.rating % 1 >= 0.5;
+                for (let i = 0; i < fullStars; i++) stars += '<i class="fas fa-star"></i>';
+                if (hasHalf) stars += '<i class="fas fa-star-half-alt"></i>';
+                const emptyStars = 5 - fullStars - (hasHalf ? 1 : 0);
+                for (let i = 0; i < emptyStars; i++) stars += '<i class="far fa-star"></i>';
+                modalProductRating.innerHTML = stars;
+                productModal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        productModalClose.addEventListener('click', () => {
+            productModal.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+
+        productModal.addEventListener('click', (e) => {
+            if (e.target === productModal) {
+                productModal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+        // === SEARCH FUNCTIONALITY ===
+        const openSearch = document.getElementById('openSearch');
+        const searchModal = document.getElementById('searchModal');
+        const searchInput = document.getElementById('searchInput');
+        const searchClose = document.getElementById('searchClose');
+        const searchResults = document.getElementById('searchResults');
+
+        const allProducts = Array.from(document.querySelectorAll('.product-card')).map(card => {
+            const data = JSON.parse(card.getAttribute('data-product'));
+            return {
+                name: data.name,
+                price: data.price,
+                img: data.img,
+                element: card
+            };
+        });
+
+        openSearch.addEventListener('click', () => {
+            searchModal.classList.add('active');
+            searchInput.focus();
+        });
+
+        searchClose.addEventListener('click', () => {
+            searchModal.classList.remove('active');
+            searchInput.value = '';
+            searchResults.innerHTML = '';
+        });
+
+        searchInput.addEventListener('input', () => {
+            const query = searchInput.value.trim().toLowerCase();
+            if (query === '') {
+                searchResults.innerHTML = '';
+                return;
+            }
+            const filtered = allProducts.filter(p => p.name.toLowerCase().includes(query));
+            searchResults.innerHTML = filtered.map(p => `
+                <div class="search-result-item" data-img="${p.img}" data-name="${p.name}" data-price="${p.price}">
+                    <img src="${p.img}" alt="${p.name}">
+                    <h4>${p.name}</h4>
+                    <div class="price">${p.price}</div>
+                </div>
+            `).join('');
+
+            // Клик по результату
+            document.querySelectorAll('.search-result-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const name = item.getAttribute('data-name');
+                    const target = allProducts.find(p => p.name === name);
+                    if (target) {
+                        // Прокрутка к карточке
+                        target.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        target.element.style.boxShadow = '0 0 0 3px var(--accent-gold)';
+                        setTimeout(() => target.element.style.boxShadow = '', 2000);
+                        searchModal.classList.remove('active');
+                        searchInput.value = '';
+                        searchResults.innerHTML = '';
+                    }
+                });
+            });
+        });
+
+        // === OTHER JS (theme, backToTop, newsletter) ===
+        const backToTopButton = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTopButton.classList.add('show');
+            } else {
+                backToTopButton.classList.remove('show');
+            }
+        });
+        backToTopButton.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        const themeToggle = document.getElementById('themeToggle');
+        const icon = themeToggle.querySelector('i');
+        const body = document.body;
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'light') {
+            body.classList.add('light-theme');
+            icon.classList.replace('fa-moon', 'fa-sun');
+        }
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('light-theme');
+            const isLight = body.classList.contains('light-theme');
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+            icon.classList.toggle('fa-moon', !isLight);
+            icon.classList.toggle('fa-sun', isLight);
+        });
+
+        document.getElementById('cartIcon').classList.add('has-items');
+
+        document.querySelector('.newsletter-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = this.querySelector('input[type="email"]').value;
+            alert(`Спасибо за подписку! На адрес ${email} будут приходить наши новости.`);
+            this.reset();
+        });
+
+        // Init
+        checkAuth();
+    </script>
+</body>
+</html>
